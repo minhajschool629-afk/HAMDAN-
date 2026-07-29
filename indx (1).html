@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hamdan - Premium Scroll Profile</title>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Google Fonts: Amiri (Calligraphy), Outfit, Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Outfit:wght@400;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #030712;
+            --card-glass: rgba(15, 23, 42, 0.65);
+            --border-glass: rgba(56, 189, 248, 0.2);
+            --border-hover: rgba(56, 189, 248, 0.6);
+            
+            --cyan-glow: #38bdf8;
+            --blue-glow: #2563eb;
+            --gold-glow: #fbbf24;
+            --green-call: #22c55e;
+            --green-wa: #25d366;
+            
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            
+            --radius-xl: 24px;
+            --radius-md: 16px;
+            --radius-full: 9999px;
+            --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Ambient Glow Background */
+        .ambient-glow {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(140px);
+            opacity: 0.35;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .glow-1 { width: 400px; height: 400px; background: #0284c7; top: -100px; left: -100px; }
+        .glow-2 { width: 450px; height: 450px; background: #d97706; bottom: -100px; right: -100px; }
+
+        .container {
+            width: 100%;
+            max-width: 750px;
+            margin: 0 auto;
+            padding: 30px 20px 140px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* --- Audio Floating Controls --- */
+        .bgm-widget {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        .btn-bgm {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glass);
+            color: var(--text-main);
+            padding: 10px 18px;
+            border-radius: var(--radius-full);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: var(--transition);
+        }
+
+        .btn-bgm:hover {
+            border-color: var(--cyan-glow);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+        }
+
+        .eq-bars { display: flex; align-items: flex-end; gap: 3px; height: 14px; }
+        .eq-bar { width: 3px; background-color: var(--cyan-glow); border-radius: 2px; height: 4px; }
+        .playing .eq-bar:nth-child(1) { animation: eq 0.8s ease-in-out infinite alternate; }
+        .playing .eq-bar:nth-child(2) { animation: eq 0.6s ease-in-out infinite alternate 0.2s; }
+        .playing .eq-bar:nth-child(3) { animation: eq 0.9s ease-in-out infinite alternate 0.4s; }
+
+        @keyframes eq { 0% { height: 3px; } 100% { height: 14px; } }
+
+        /* --- Calligraphy Banner --- */
+        .calligraphy-banner {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 16px 20px;
+            background: rgba(251, 191, 36, 0.05);
+            border: 1px solid rgba(251, 191, 36, 0.25);
+            border-radius: var(--radius-md);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .arabic-text {
+            font-family: 'Amiri', serif;
+            font-size: 1.8rem;
+            color: var(--gold-glow);
+            text-shadow: 0 0 15px rgba(251, 191, 36, 0.4);
+            direction: rtl;
+            line-height: 1.4;
+        }
+
+        .arabic-translation {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            margin-top: 4px;
+        }
+
+        /* --- Hero Section --- */
+        .hero-card {
+            background: var(--card-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-xl);
+            padding: 50px 25px;
+            text-align: center;
+            margin-bottom: 50px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .avatar-box {
+            width: 110px;
+            height: 110px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--cyan-glow), var(--blue-glow));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Outfit', sans-serif;
+            font-size: 3.2rem;
+            font-weight: 800;
+            color: #ffffff;
+            box-shadow: 0 0 30px rgba(56, 189, 248, 0.5);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* Name Animation */
+        .name-wrapper {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .animated-name {
+            background: linear-gradient(135deg, #ffffff 0%, var(--cyan-glow) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 4px;
+            height: 2.4rem;
+            background-color: var(--cyan-glow);
+            margin-left: 6px;
+            animation: blink 0.8s infinite;
+        }
+
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+        .tag-row {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .tag-badge {
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            color: var(--cyan-glow);
+            padding: 6px 16px;
+            border-radius: var(--radius-full);
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .action-btns {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-act {
+            padding: 12px 28px;
+            border-radius: var(--radius-full);
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+        }
+
+        .btn-call { background: var(--green-call); color: #fff; box-shadow: 0 10px 25px rgba(34, 197, 94, 0.35); }
+        .btn-wa { background: var(--green-wa); color: #fff; box-shadow: 0 10px 25px rgba(37, 211, 102, 0.35); }
+
+        .btn-act:hover { transform: translateY(-3px); }
+
+        /* --- Scroll Reveal Cards Section --- */
+        .scroll-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .info-card {
+            background: var(--card-glass);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-md);
+            padding: 22px 26px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: var(--transition);
+
+            /* Hidden initially for Scroll Animation */
+            opacity: 0;
+            transform: translateY(35px);
+        }
+
+        /* Revealed State on Scroll */
+        .info-card.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .info-card:hover {
+            border-color: var(--border-hover);
+            background: rgba(30, 41, 59, 0.7);
+            transform: translateX(6px) translateY(-2px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4), 0 0 20px rgba(56, 189, 248, 0.15);
+        }
+
+        .card-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(37, 99, 235, 0.2));
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: var(--cyan-glow);
+            flex-shrink: 0;
+            transition: var(--transition);
+        }
+
+        .info-card:hover .card-icon {
+            background: linear-gradient(135deg, var(--cyan-glow), var(--blue-glow));
+            color: #ffffff;
+            box-shadow: 0 0 20px var(--cyan-glow);
+            transform: scale(1.05) rotate(-3deg);
+        }
+
+        .card-body { flex: 1; }
+
+        .card-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .card-value {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        /* Floating Contact Button */
+        .floating-cta {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            z-index: 99;
+        }
+
+        .btn-floating {
+            background: var(--green-call);
+            color: #fff;
+            padding: 15px 26px;
+            border-radius: var(--radius-full);
+            text-decoration: none;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 30px rgba(34, 197, 94, 0.5);
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: var(--transition);
+        }
+
+        .btn-floating i { animation: ring 2s infinite; }
+
+        @keyframes ring {
+            0%, 100% { transform: rotate(0); }
+            15% { transform: rotate(-12deg); }
+            25% { transform: rotate(12deg); }
+            35% { transform: rotate(0); }
+        }
+
+        .btn-floating:hover { transform: scale(1.05); }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            margin-top: 70px;
+        }
+
+        footer span { color: #ef4444; }
+
+        @media (max-width: 600px) {
+            .name-wrapper { font-size: 2.2rem; }
+            .hero-card { padding: 40px 20px; }
+            .floating-cta { bottom: 15px; right: 50%; transform: translateX(50%); width: calc(100% - 30px); }
+            .btn-floating { justify-content: center; width: 100%; }
+            .arabic-text { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+
+    <!-- Music Control Widget -->
+    <div class="bgm-widget">
+        <button id="bgm-btn" class="btn-bgm">
+            <div class="eq-bars" id="eq-bars">
+                <div class="eq-bar"></div>
+                <div class="eq-bar"></div>
+                <div class="eq-bar"></div>
+            </div>
+            <span id="bgm-status">Sound Off</span>
+        </button>
+    </div>
+
+    <audio id="bgm" loop preload="auto">
+        <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=soft-ambient-111154.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="container">
+
+        <!-- Calligraphy Banner -->
+        <div class="calligraphy-banner">
+            <div class="arabic-text">لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ</div>
+            <div class="arabic-translation">"If you are grateful, I will surely increase you"</div>
+        </div>
+
+        <!-- Hero Header -->
+        <header class="hero-card">
+            <div class="avatar-box">H</div>
+            <div class="name-wrapper">
+                <span id="typed-name" class="animated-name"></span><span class="cursor"></span>
+            </div>
+            <div class="tag-row">
+                <span class="tag-badge"><i class="fa-solid fa-graduation-cap"></i> Student</span>
+                <span class="tag-badge"><i class="fa-solid fa-mosque"></i> Da'wa Scholar</span>
+                <span class="tag-badge"><i class="fa-solid fa-person-swimming"></i> Swimmer</span>
+            </div>
+            <div class="action-btns">
+                <a href="tel:8129641115" class="btn-act btn-call"><i class="fa-solid fa-phone"></i> Call Now</a>
+                <a href="https://wa.me/918129641115" target="_blank" class="btn-act btn-wa"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+            </div>
+        </header>
+
+        <!-- Scroll Section ("Onnich Veendaa" - Reveal as you scroll down) -->
+        <section class="scroll-section">
+
+            <!-- Card 1: Full Name -->
+            <div class="info-card">
+                <div class="card-icon"><i class="fa-solid fa-user"></i></div>
+                <div class="card-body">
+                    <div class="card-label">Full Name</div>
+                    <div class="card-value">Hamdan</div>
+                </div>
+            </div>
+
+            <!-- Card 2: Age -->
+            <div class="info-card">
+                <div class="card-icon"><i class="fa-solid fa-cake-candles"></i></div>
+                <div class="card-body">
+                    <div class="card-label">Age</div>
+                    <div class="card-value">13 Years</div>
+                </div>
+            </div>
+
+            <!-- Card 3: Class -->
+            <div class="info-card">
+                <div class="card-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+                <div class="card-body">
+                    <div class="card-label">Class</div>
+                    <div class="card-value">Class 9</div>
+                </div>
+            </div>
+
+            <!-- Card 4: School -->
+            <div class="info-card">
+                <div class="card-icon"><i class="fa-solid fa-school"></i></div>
+                <div class="card-body">
+                    <div class="card-label">School / Institution</div>
+                    <div class="card-value">Minhajul Falah</div>
+                </div>
+            </div>
+
+            <!-- Card 5: Course -->
+            <div class="info-card">
+                <div class="card-icon"><i class="fa-solid fa-book-quran"></i></div>
+                <div class="card-body">
+                    <div class="card-label">Course / Program</div>
+                    <div class="card-value">Da'wa Program</div>
+                </div>
+            </div>
+
+            <!-- Card 6: Place -->
+            <div class="info-card">
+                <div class="card-icon"><i class="fa-solid fa-location-dot"></i></div>
+                <div class="card-body">
+                    <div class="card-label">Place / Location</div>
+                    <div class="card-value">Puramannur</div>
+                </div>
+            </div>
+
+            <!-- Card 7: House Name -->
+            <div class="info-card">
+                <div class="card-icon"><i class="fa-solid fa-house"></i></div>
+                <div class="card-body">
+                    <div class="card-label">House Name</div>
+                    <div class="card-value">Thekkanjeri Nambrath</div>
+                </div>
+            </div>
+
+            <!-- Card 8: Skill -->
+            <div class="info-card">
+                <div class="card-icon"><i class="fa-solid fa-person-swimming"></i></div>
+                <div class="card-body">
+                    <div class="card-label">Key Skill</div>
+                    <div class="card-value">Swimming</div>
+                </div>
+            </div>
+
+            <!-- Card 9: Hobby -->
+            <div class="info-card">
+                <div class="card-icon"><i class="fa-solid fa-book-open"></i></div>
+                <div class="card-body">
+                    <div class="card-label">Hobby</div>
+                    <div class="card-value">Reading Books</div>
+                </div>
+            </div>
+
+            <!-- Card 10: Phone Number -->
+            <div class="info-card">
+                <div class="card-icon"><i class="fa-solid fa-phone"></i></div>
+                <div class="card-body">
+                    <div class="card-label">Phone Number</div>
+                    <div class="card-value">+91 8129641115</div>
+                </div>
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- Floating Call CTA -->
+    <div class="floating-cta">
+        <a href="tel:8129641115" class="btn-floating">
+            <i class="fa-solid fa-phone"></i>
+            <span>Call Now: 8129641115</span>
+        </a>
+    </div>
+
+    <footer>
+        <p>© 2026 Designed with <span>❤️</span> for Hamdan</p>
+    </footer>
+
+    <!-- Interactive Scripts -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- 1. Typewriter Animation for Name ---
+            const nameToType = "Hamdan's Profile";
+            const typedEl = document.getElementById('typed-name');
+            let idx = 0;
+
+            function typeWriter() {
+                if (idx < nameToType.length) {
+                    typedEl.textContent += nameToType.charAt(idx);
+                    idx++;
+                    setTimeout(typeWriter, 120);
+                }
+            }
+            setTimeout(typeWriter, 300);
+
+            // --- 2. Staggered Scroll Reveal Animation ---
+            const cards = document.querySelectorAll('.info-card');
+
+            const observer = new IntersectionObserver((entries, obs) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('revealed');
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.15,
+                rootMargin: '0px 0px -30px 0px'
+            });
+
+            cards.forEach(card => observer.observe(card));
+
+            // --- 3. BGM Controls & Equalizer ---
+            const audio = document.getElementById('bgm');
+            const bgmBtn = document.getElementById('bgm-btn');
+            const bgmStatus = document.getElementById('bgm-status');
+            const eqBars = document.getElementById('eq-bars');
+            let isPlaying = false;
+
+            bgmBtn.addEventListener('click', () => {
+                if (isPlaying) {
+                    audio.pause();
+                    bgmStatus.textContent = 'Sound Off';
+                    eqBars.classList.remove('playing');
+                    isPlaying = false;
+                } else {
+                    audio.play().then(() => {
+                        bgmStatus.textContent = 'Sound On';
+                        eqBars.classList.add('playing');
+                        isPlaying = true;
+                    }).catch(e => console.log(e));
+                }
+            });
+
+        });
+    </script>
+</body>
+</html>
